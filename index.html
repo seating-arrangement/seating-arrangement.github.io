@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Table finder portal</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src data:;connect-src https://*.supabase.co wss://*.supabase.co;base-uri 'none';form-action 'none'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap"><link rel="stylesheet" href="style.css"></head><body>
+<header><svg viewBox="-100 -100 200 200" aria-hidden="true"><g id="fw" fill="none" stroke-linecap="round"></g></svg>
+<div><div class="row top"><h1 id="title">Table finder portal</h1><button id="edit" type="button" aria-pressed="false">Edit list</button></div>
+<div id="bar"><div class="row"><input id="q" inputmode="numeric" autocomplete="off" aria-label="Search" placeholder="Villa number"><button id="x" type="button">Clear</button></div>
+<div class="row gap" role="group" aria-label="Search by"><button type="button" data-by="villa">Villa</button><button type="button" data-by="name">Name</button><button type="button" data-by="table">Table</button></div></div></div></header>
+<section id="login" hidden><h2>Staff sign in</h2><form id="loginF">
+<label>Email<input id="email" type="email" autocomplete="username" required></label>
+<label>Password<input id="pass" type="password" autocomplete="current-password" required></label>
+<p class="warn" id="loginE" role="alert"></p>
+<div class="row"><button class="fill" id="loginGo">Sign in</button></div></form>
+<p style="margin-top:18px">No account, or forgot your password? Ask your duty manager.</p></section>
+<main hidden><p id="save" class="warn" role="status" hidden></p>
+<div class="row" id="tabs" role="group" aria-label="Show"><button id="todo" type="button">To come</button><button id="done" type="button">Seated</button><button id="all" type="button">All</button></div>
+<div class="row" id="tools" hidden><button id="add" class="fill" type="button">Add villa</button><button id="paste" class="fill" type="button">Paste a list</button><button id="imp" class="plain" type="button">Import file</button><button id="staff" class="plain" type="button">Staff</button><button id="unseat" class="plain" type="button">Reset seated</button><button id="wipe" class="plain" type="button">Clear the list</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+<p id="msg" role="status"></p><div id="list"></div>
+<div id="who"><span id="me"></span><span class="row"><button id="pw" class="plain" type="button">Password</button><button id="out" class="plain" type="button">Sign out</button></span></div></main>
+<dialog id="one" aria-labelledby="oneT"><form id="oneF"><h2 id="oneT">Add villa</h2>
+<label>Villa number or name<input id="fName" autocomplete="off" maxlength="60"></label>
+<label>Table<input id="fTable" autocomplete="off" maxlength="60"></label>
+<label>Guests, one per line<textarea id="fGuests"></textarea></label>
+<label>Note (optional)<input id="fNote" autocomplete="off" maxlength="200" placeholder="Allergy, high chair, seating request"></label>
+<p class="warn" id="oneE" role="alert"></p>
+<div class="row"><button class="fill">Save</button><button type="button" class="plain" data-close>Cancel</button></div>
+<div class="row" id="delRow"><button type="button" class="plain" id="del">Remove from list</button></div></form></dialog>
+<dialog id="many" aria-labelledby="manyT"><form id="manyF"><h2 id="manyT">Paste a list</h2>
+<p>In the F&amp;B seating sheet, select the whole table including the heading row, copy it and paste it here. The villa, name, table and remarks columns are found by their headings.</p>
+<p>Without headings, use villa, table, then guest names. Villas already listed keep their photos.</p>
+<label>List<textarea id="fList"></textarea></label>
+<p id="found" role="status"></p><p class="warn" id="manyE" role="alert"></p>
+<div class="row"><button class="fill" id="manyGo">Save list</button><button type="button" class="plain" data-close>Cancel</button></div></form></dialog>
+<dialog id="pwD" aria-labelledby="pwT"><form id="pwF"><h2 id="pwT">Change your password</h2>
+<label>New password, at least 10 characters<input id="pw1" type="password" autocomplete="new-password" minlength="10" required></label>
+<label>Type it again<input id="pw2" type="password" autocomplete="new-password" required></label>
+<p class="warn" id="pwE" role="alert"></p>
+<div class="row"><button class="fill">Save</button><button type="button" class="plain" data-close>Cancel</button></div></form></dialog>
+<dialog id="staffD" aria-labelledby="staffT"><h2 id="staffT">Staff access</h2>
+<p>First create the login in Supabase (Authentication, Users, Add user). Then add the same email here.</p>
+<div id="staffList"></div><form id="staffF" style="margin-top:16px">
+<label>Email<input id="sMail" type="email" autocomplete="off" required></label><label>Name<input id="sName" autocomplete="off" maxlength="60"></label>
+<label>Access<select id="sRole"><option value="door">Door: search and mark seated</option><option value="admin">Admin: also edit the list and staff</option></select></label>
+<p class="warn" id="staffE" role="alert"></p>
+<div class="row"><button class="fill">Save</button><button type="button" class="plain" data-close>Close</button></div></form></dialog>
+<script src="vendor/supabase.js"></script><script src="config.js"></script><script src="app.js"></script></body></html>

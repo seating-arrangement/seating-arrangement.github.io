@@ -1,0 +1,4 @@
+*guest*.json
+*.xlsx
+*.csv
+.env*
