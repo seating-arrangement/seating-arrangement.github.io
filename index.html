@@ -41,7 +41,7 @@
 <p>First create the login in Supabase (Authentication, Users, Add user). Then add the same email here.</p>
 <div id="staffList"></div><form id="staffF" style="margin-top:16px">
 <label>Email<input id="sMail" type="email" autocomplete="off" required></label><label>Name<input id="sName" autocomplete="off" maxlength="60"></label>
-<label>Access<select id="sRole"><option value="door">Door: search and mark seated</option><option value="admin">Admin: also edit the list and staff</option></select></label>
+<label>Access<select id="sRole"><option value="view">Search only: find a table, no marking</option><option value="door">Door: search and mark seated</option><option value="admin">Admin: also edit the list and staff</option></select></label>
 <p class="warn" id="staffE" role="alert"></p>
 <div class="row"><button class="fill">Save</button><button type="button" class="plain" data-close>Close</button></div></form></dialog>
 <script src="vendor/supabase.js"></script><script src="config.js"></script><script src="app.js"></script></body></html>
