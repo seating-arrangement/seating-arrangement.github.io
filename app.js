@@ -43,7 +43,7 @@ const draw=()=>{
   faces(o,v.guests);
   text(o.about,[p?p+(p==1?' guest':' guests'):'',v.arr&&v.dep?day(v.arr)+' to '+day(v.dep):'',v.coach?'Coach '+v.coach:'',v.agent].filter(Boolean).join(' · '));
   text(o.note,v.note);
-  o.b.disabled=!ready;
+  o.b.disabled=!ready;o.b.hidden=me?.role=='view';
   o.b.textContent=editing?'Edit':on?'✓ '+(s.at?new Date(s.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'Seated')+' · Undo':'Mark seated';
   o.b.setAttribute('aria-label',(editing?'Edit ':on?'Undo seated for ':'Mark seated: ')+label(String(v.name)));
   if(list.children[i]!==o.e)list.insertBefore(o.e,list.children[i]||null);
@@ -179,7 +179,7 @@ twice('unseat','Tap again: reset all',async()=>ok(await db.from('seated').delete
 twice('wipe','Tap again: delete all',async()=>ok(await db.from('villas').delete().neq('key','')));
 const staffList=async()=>{
  const rows=ok(await db.from('staff').select('*').order('email'));$('staffList').replaceChildren();
- for(const r of rows){const d=el('div',$('staffList')),mine=r.email==me.email;el('span',d).textContent=(r.name?r.name+', ':'')+r.email+' ('+(r.role=='admin'?'Admin':'Door')+(mine?', you':'')+')';
+ for(const r of rows){const d=el('div',$('staffList')),mine=r.email==me.email;el('span',d).textContent=(r.name?r.name+', ':'')+r.email+' ('+({admin:'Admin',view:'Search only'}[r.role]||'Door')+(mine?', you':'')+')';
   if(!mine){const b=el('button',d,'plain');b.type='button';b.textContent='Remove';b.addEventListener('click',async()=>{if(b.textContent=='Remove'){b.textContent='Tap again';return}
    try{some(await db.from('staff').delete().eq('email',r.email).select());await staffList()}catch{$('staffE').textContent='That did not save. Try again.'}})}}
 };
