@@ -41,7 +41,7 @@ const draw=()=>{
   o.name.textContent=label(String(v.name));o.table.textContent=v.table||'No table yet';o.table.className=v.table?'':'no';
   text(o.vip,[v.vip?'VIP '+v.vip+(VIP[v.vip]?', '+VIP[v.vip]:''):'',v.repeat?(NTH[v.repeat]||v.repeat+'th')+' stay':''].filter(Boolean).join(', '));
   faces(o,v.guests);
-  text(o.about,[p?p+(p==1?' guest':' guests'):'',v.arr&&v.dep?day(v.arr)+' to '+day(v.dep):'',v.coach?'Coach '+v.coach:'',v.agent].filter(Boolean).join(' · '));
+  text(o.about,v.coach?'Coach '+v.coach:'');
   text(o.note,v.note);
   o.b.disabled=!ready;o.b.hidden=me?.role=='view';
   o.b.textContent=editing?'Edit':on?'✓ '+(s.at?new Date(s.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'Seated')+' · Undo':'Mark seated';
