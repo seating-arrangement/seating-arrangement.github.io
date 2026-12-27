@@ -226,11 +226,26 @@ const show=inside=>{$('login').hidden=inside;document.querySelector('main').hidd
 const leave=m=>{
  if(chan)db.removeChannel(chan);chan=null;me=null;ready=false;editing=false;S.villas={};S.seated={};q.value='';$('fList').value='';document.querySelectorAll('dialog[open]').forEach(d=>d.close());draw();show(false);$('loginE').textContent=m||'';
 };
-const enter=async()=>{
+const hold=el('section',document.body),holdT=el('p',hold),holdOut=el('button',el('div',hold,'row'),'plain');
+hold.hidden=true;hold.id='hold';hold.style.cssText='max-width:420px;margin:32px auto;padding:0 16px;color:#fff;--ink:#fff';holdT.style.cssText='background:#0a1a3ab3;border-radius:8px;padding:10px 14px;margin-bottom:12px';holdT.setAttribute('role','status');holdOut.type='button';holdOut.textContent='Sign out';
+let again=0,entering=false;
+const bye=m=>{clearTimeout(again);again=0;hold.hidden=true;leave(m)};
+const wait=m=>{show(false);$('login').hidden=true;hold.hidden=false;text(holdT,m);holdOut.hidden=!again};
+const retry=()=>{clearTimeout(again);again=setTimeout(enter,5000);wait('You are still signed in, but there is no connection. Trying again…')};
+const offline=e=>e.name=='AuthRetryableFetchError'||!e.status||e.status>=500||e.status==429;
+const enter=async()=>{if(entering)return;entering=true;try{await open()}catch{retry()}finally{entering=false}};
+const open=async()=>{
+ const ended='Your sign-in has ended. Please sign in again.',{data:{session},error:lost}=await db.auth.getSession();
+ if(lost&&offline(lost))return retry();
+ if(!session)return bye(lost?ended:'');
+ if(hold.hidden)wait('Opening the table finder…');
  const{data:{user},error}=await db.auth.getUser();
- if(error||!user){leave(error&&error.name!='AuthSessionMissingError'?'Could not check your sign-in. Check your connection and sign in again.':'');return}
+ if(error&&error.name!='AuthSessionMissingError'&&offline(error))return retry();
+ if(error||!user)return bye(ended);
  const email=user.email.toLowerCase();let row;
- try{row=ok(await db.from('staff').select('*').eq('email',email).maybeSingle())}catch{leave('Could not reach the database. Check your connection and try again.');return}
+ try{row=ok(await db.from('staff').select('*').eq('email',email).maybeSingle())}catch{return retry()}
+ if((await db.auth.getSession()).data.session?.user.id!=user.id)return bye();
+ clearTimeout(again);again=0;hold.hidden=true;
  if(!row){await db.auth.signOut({scope:'local'});leave('This login is not on the staff list yet. Ask your duty manager to add it.');return}
  me=row;$('me').textContent='Signed in as '+(row.name||email);show(true);warn('Loading the list…');
  try{await load();warn('');live()}catch{warn('The list could not load. Check your connection, then close the page and open it again.')}
@@ -238,12 +253,13 @@ const enter=async()=>{
 $('loginF').addEventListener('submit',async e=>{
  e.preventDefault();$('loginE').textContent='';$('loginGo').disabled=true;
  const{error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});
- $('pass').value='';
  if(error)$('loginE').textContent=error.status==400?'Wrong email or password.':'Could not sign in: '+error.message;else await enter();
- $('loginGo').disabled=false;
+ $('pass').value='';$('loginGo').disabled=false;
 });
 $('out').addEventListener('click',async()=>{await db.auth.signOut({scope:'local'});leave()});
-mode('villa');show(false);
+holdOut.addEventListener('click',async()=>{await db.auth.signOut({scope:'local'});bye()});
+addEventListener('online',()=>{if(!hold.hidden)enter()});
+mode('villa');show(false);$('login').hidden=!/PASTE/.test((window.PORTAL||{}).key||'PASTE');
 const C=window.PORTAL||{};
 if(!/^https:\/\//.test(C.url||'')||/PASTE/.test(C.key||'PASTE')){$('loginGo').disabled=true;$('loginE').textContent='The portal is not connected to its database yet. Add the project URL and key to config.js.'}
 else{db=supabase.createClient(C.url,C.key);db.auth.onAuthStateChange(ev=>{if(ev=='SIGNED_OUT'&&me)setTimeout(()=>leave('You have been signed out.'))});enter()}
