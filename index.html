@@ -2,11 +2,11 @@
 <html lang="en"><head><meta charset="utf-8"><title>Table finder portal</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src data:;connect-src https://*.supabase.co wss://*.supabase.co;base-uri 'none';form-action 'none'">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap"><link rel="stylesheet" href="style.css"></head><body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="map.css"></head><body>
 <header><svg viewBox="-100 -100 200 200" aria-hidden="true"><g id="fw" fill="none" stroke-linecap="round"></g></svg>
 <div><div class="row top"><h1 id="title">Table finder portal</h1><button id="edit" type="button" aria-pressed="false">Edit list</button></div>
 <div id="bar"><div class="row"><input id="q" inputmode="numeric" autocomplete="off" aria-label="Search" placeholder="Villa number"><button id="x" type="button">Clear</button></div>
-<div class="row gap" role="group" aria-label="Search by"><button type="button" data-by="villa">Villa</button><button type="button" data-by="name">Name</button><button type="button" data-by="table">Table</button></div></div></div></header>
+<div class="row gap" role="group" aria-label="Search by"><button type="button" data-by="villa">Villa</button><button type="button" data-by="name">Name</button><button type="button" data-by="table">Table</button><button type="button" data-by="map">Map</button></div></div></div></header>
 <section id="login" hidden><h2>Staff sign in</h2><form id="loginF">
 <label>Email<input id="email" type="email" autocomplete="username" required></label>
 <label>Password<input id="pass" type="password" autocomplete="current-password" required></label>
@@ -17,6 +17,7 @@
 <div class="row" id="tabs" role="group" aria-label="Show"><button id="todo" type="button">To come</button><button id="done" type="button">Seated</button><button id="all" type="button">All</button></div>
 <div class="row" id="tools" hidden><button id="add" class="fill" type="button">Add villa</button><button id="paste" class="fill" type="button">Paste a list</button><button id="imp" class="plain" type="button">Import file</button><button id="staff" class="plain" type="button">Staff</button><button id="unseat" class="plain" type="button">Reset seated</button><button id="wipe" class="plain" type="button">Clear the list</button><input id="file" type="file" accept=".json,application/json" hidden></div>
 <p id="msg" role="status"></p><div id="list"></div>
+<section id="map" aria-label="Table map" hidden><p id="mapN" role="status"></p><div id="key"><span data-s="wait"><i class="wait"></i><b></b></span><span data-s="part"><i class="part"></i><b></b></span><span data-s="in"><i class="in"></i><b></b></span><span data-s="off"><i class="off"></i><b></b></span><span data-s="free"><i class="free"></i><b></b></span></div><div id="rows"></div></section>
 <div id="who"><span id="me"></span><span class="row"><button id="pw" class="plain" type="button">Password</button><button id="out" class="plain" type="button">Sign out</button></span></div></main>
 <dialog id="one" aria-labelledby="oneT"><form id="oneF"><h2 id="oneT">Add villa</h2>
 <label>Villa number or name<input id="fName" autocomplete="off" maxlength="60"></label>
@@ -32,6 +33,7 @@
 <label>List<textarea id="fList"></textarea></label>
 <p id="found" role="status"></p><p class="warn" id="manyE" role="alert"></p>
 <div class="row"><button class="fill" id="manyGo">Save list</button><button type="button" class="plain" data-close>Cancel</button></div></form></dialog>
+<dialog id="spot" aria-labelledby="spotT"><h2 id="spotT">Table</h2><p id="spotP"></p><div id="spotL"></div><p class="warn" id="spotE" role="alert"></p><div class="row"><button type="button" class="plain" data-close>Close</button></div></dialog>
 <dialog id="pwD" aria-labelledby="pwT"><form id="pwF"><h2 id="pwT">Change your password</h2>
 <label>New password, at least 10 characters<input id="pw1" type="password" autocomplete="new-password" minlength="10" required></label>
 <label>Type it again<input id="pw2" type="password" autocomplete="new-password" required></label>
@@ -44,4 +46,4 @@
 <label>Access<select id="sRole"><option value="view">Search only: find a table, no marking</option><option value="door">Door: search and mark seated</option><option value="admin">Admin: also edit the list and staff</option></select></label>
 <p class="warn" id="staffE" role="alert"></p>
 <div class="row"><button class="fill">Save</button><button type="button" class="plain" data-close>Close</button></div></form></dialog>
-<script src="vendor/supabase.js"></script><script src="config.js"></script><script src="app.js"></script></body></html>
+<script src="vendor/supabase.js"></script><script src="config.js"></script><script src="map.js"></script><script src="app.js"></script></body></html>
