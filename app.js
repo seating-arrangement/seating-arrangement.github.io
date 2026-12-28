@@ -56,7 +56,7 @@ const draw=()=>{
  $('edit').textContent=editing?'Finish editing':'Edit list';$('edit').setAttribute('aria-pressed',editing);
  $('tools').hidden=me?.role!='admin'||!editing&&!(ready&&!N);for(const b of $('tools').children)b.disabled=!ready;
  text($('msg'),!ready?'':!N?me?.role=='admin'?'No villas yet. Add them one by one, or paste the whole list.':'No villas yet.':t?(n?'':'Nothing found. Check with F&B.'):need?`${need} of ${N} villas have no table yet.`+(editing?' Paste the seating sheet to fill them all at once.':(me?.role=='admin'?' Tap Edit list to add them.':'')):view=='todo'&&!n?'Everyone is seated.':view=='done'&&!n?'No one is marked as seated yet.':`${done} of ${N} villas seated.`);
- list.className=t&&n<3?'one':'';
+ list.className=t&&n<3?'one':'';drawMap();
 };
 const FIELDS=['name','note','pax','guests','arr','dep','vip','repeat','coach','agent'];
 const toRow=(k,v)=>{const r={key:k,table_no:v.table||''};for(const f of FIELDS)r[f]=v[f]||(f=='guests'?[]:f=='note'?'':null);return r};
@@ -70,6 +70,7 @@ const mark=async(k,on)=>{
  try{const[r]=some(await db.from('seated').upsert({key:k,seated:on}).select());local('seated',k,r)}
  catch(e){local('seated',k,old);throw e}finally{delete busy['seated/'+k];draw()}
 };
+const drawMap=window.TableMap&&$('map')?TableMap({$,el,text,S,busy,mark,label,pax,q,open:()=>by=='map',can:()=>ready&&me?.role!='view'}):()=>{};
 const saveAll=async rows=>{for(let i=0;i<rows.length;i+=25){const part=rows.slice(i,i+25);some(await db.from('villas').upsert(part.map(([k,v])=>toRow(k,v))).select('key'));for(const[k,v]of part)local('villas',k,v);draw()}};
 list.addEventListener('click',async e=>{
  const k=e.target.dataset?.k;if(!k||!ready)return;
@@ -154,11 +155,11 @@ $('manyF').addEventListener('submit',async e=>{
  saving=false;$('manyGo').disabled=false;
 });
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
-const mode=b=>{by=b;q.inputMode=b=='name'?'text':'numeric';q.placeholder={villa:'Villa number',name:'Guest name',table:'Table number'}[b]};
-document.querySelectorAll('[data-by]').forEach(b=>b.addEventListener('click',()=>{mode(b.dataset.by);q.value='';draw();q.blur();q.focus()}));
+const mode=b=>{by=b;q.inputMode=b=='name'||b=='map'?'text':'numeric';q.placeholder={villa:'Villa number',name:'Guest name',table:'Table number',map:'Find on the map'}[b]};
+document.querySelectorAll('[data-by]').forEach(b=>b.addEventListener('click',()=>{mode(b.dataset.by);q.value='';draw();q.blur();if(by!='map')q.focus()}));
 q.addEventListener('input',draw);
 $('x').addEventListener('click',()=>{q.value='';draw();q.focus()});
-$('edit').addEventListener('click',()=>{editing=!editing;draw()});
+$('edit').addEventListener('click',()=>{if(by=='map')mode('villa');editing=!editing;draw()});
 for(const i of['todo','done','all'])$(i).addEventListener('click',()=>{view=i;editing=false;q.value='';draw()});
 
 // admin tools
@@ -199,7 +200,7 @@ $('pwF').addEventListener('submit',async e=>{
 // loading and live updates
 let lastLoad=0;
 const load=async()=>{
- const[v,s]=await Promise.all([db.from('villas').select('*'),db.from('seated').select('*')]);ok(v);ok(s);
+ const[v,s,m]=await Promise.all([db.from('villas').select('*'),db.from('seated').select('*'),db.from('floor').select('*').eq('id',1).maybeSingle()]);ok(v);ok(s);if(!m.error)S.map=m.data;
  S.villas=Object.fromEntries(v.data.map(r=>[r.key,fromRow(r)]));S.seated=Object.fromEntries(s.data.map(r=>[r.key,r]));
  ready=true;lastLoad=Date.now();draw();
 };
@@ -215,7 +216,7 @@ const live=()=>{
   if(!busy[c+'/'+p.new.key])local(c,p.new.key,c=='villas'?fromRow(p.new):p.new);draw();
  };
  let first=true;
- chan=db.channel('list').on('postgres_changes',{event:'*',schema:'public',table:'villas'},on('villas')).on('postgres_changes',{event:'*',schema:'public',table:'seated'},on('seated'))
+ chan=db.channel('list').on('postgres_changes',{event:'*',schema:'public',table:'villas'},on('villas')).on('postgres_changes',{event:'*',schema:'public',table:'seated'},on('seated')).on('postgres_changes',{event:'*',schema:'public',table:'floor'},()=>load().catch(()=>{}))
   .subscribe(s=>{if(s=='SUBSCRIBED'){if(!first)load().catch(()=>{});first=false}});
 };
 setInterval(poll,20000);
@@ -224,7 +225,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&me&&ready
 // sign in
 const show=inside=>{$('login').hidden=inside;document.querySelector('main').hidden=!inside;$('bar').hidden=!inside;$('edit').hidden=!inside||me?.role!='admin'};
 const leave=m=>{
- if(chan)db.removeChannel(chan);chan=null;me=null;ready=false;editing=false;S.villas={};S.seated={};q.value='';$('fList').value='';document.querySelectorAll('dialog[open]').forEach(d=>d.close());draw();show(false);$('loginE').textContent=m||'';
+ if(chan)db.removeChannel(chan);chan=null;me=null;ready=false;editing=false;S.villas={};S.seated={};S.map=null;q.value='';$('fList').value='';document.querySelectorAll('dialog[open]').forEach(d=>d.close());draw();show(false);$('loginE').textContent=m||'';
 };
 const hold=el('section',document.body),holdT=el('p',hold),holdOut=el('button',el('div',hold,'row'),'plain');
 hold.hidden=true;hold.id='hold';hold.style.cssText='max-width:420px;margin:32px auto;padding:0 16px;color:#fff;--ink:#fff';holdT.style.cssText='background:#0a1a3ab3;border-radius:8px;padding:10px 14px;margin-bottom:12px';holdT.setAttribute('role','status');holdOut.type='button';holdOut.textContent='Sign out';
