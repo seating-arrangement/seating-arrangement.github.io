@@ -156,7 +156,7 @@ $('manyF').addEventListener('submit',async e=>{
 });
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
 const mode=b=>{by=b;q.inputMode=b=='name'||b=='map'?'text':'numeric';q.placeholder={villa:'Villa number',name:'Guest name',table:'Table number',map:'Find on the map'}[b]};
-document.querySelectorAll('[data-by]').forEach(b=>b.addEventListener('click',()=>{mode(b.dataset.by);q.value='';draw();q.blur();if(by!='map')q.focus()}));
+document.querySelectorAll('[data-by]').forEach(b=>b.addEventListener('click',()=>{const back=b.dataset.by==by&&by!='villa';mode(back?'villa':b.dataset.by);q.value='';draw();q.blur();if(by!='map'&&!back)q.focus()}));
 q.addEventListener('input',draw);
 $('x').addEventListener('click',()=>{q.value='';draw();q.focus()});
 $('edit').addEventListener('click',()=>{if(by=='map')mode('villa');editing=!editing;draw()});
