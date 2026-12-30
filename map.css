@@ -1,8 +1,8 @@
-#map{background:linear-gradient(90deg,#efdcb4 0 82%,#8fd0cf 93%,#2f9aa3);border-radius:14px;padding:12px 10px;color:#0a1a3a}
+#map{background:#fff;box-shadow:0 1px 3px #0a1a3a33;border-radius:14px;padding:12px 10px;color:#0a1a3a}
 #mapN{background:#ffdcae;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:14px;font-weight:600}
 #key{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:12px;font-size:14px;font-weight:600}#key span{display:flex;align-items:center;gap:6px}
 #key i{width:18px;height:18px;border-radius:50%;border:2px solid #7a5200}
-.line{display:flex;gap:6px;margin-bottom:8px}.rowno{flex:none;width:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:18px;line-height:1.05;background:#fff;border-radius:8px}.rowno small{font-size:11px;font-weight:600}
+.line{display:flex;gap:6px;margin-bottom:8px}.rowno{flex:none;width:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:18px;line-height:1.05;background:#eef2f8;border-radius:8px}.rowno small{font-size:11px;font-weight:600}
 .seats{flex:1;display:flex;gap:4px}
 .spot{flex:var(--w) 1 0;max-width:calc(var(--w)*104px);min-height:64px;padding:4px 2px;border:2px solid #7a5200;border-radius:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;font-size:12px;font-weight:600;color:#0a1a3a}
 .spot strong{font-size:15px;font-weight:800;text-align:center}
