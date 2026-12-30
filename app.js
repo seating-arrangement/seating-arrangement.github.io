@@ -228,7 +228,7 @@ const leave=m=>{
  if(chan)db.removeChannel(chan);chan=null;me=null;ready=false;editing=false;S.villas={};S.seated={};S.map=null;q.value='';$('fList').value='';document.querySelectorAll('dialog[open]').forEach(d=>d.close());draw();show(false);$('loginE').textContent=m||'';
 };
 const hold=el('section',document.body),holdT=el('p',hold),holdOut=el('button',el('div',hold,'row'),'plain');
-hold.hidden=true;hold.id='hold';hold.style.cssText='max-width:420px;margin:32px auto;padding:0 16px;color:#fff;--ink:#fff';holdT.style.cssText='background:#0a1a3ab3;border-radius:8px;padding:10px 14px;margin-bottom:12px';holdT.setAttribute('role','status');holdOut.type='button';holdOut.textContent='Sign out';
+hold.hidden=true;hold.id='hold';hold.style.cssText='max-width:420px;margin:32px auto;padding:0 16px';holdT.style.cssText='background:#fff;border-radius:8px;padding:10px 14px;margin-bottom:12px';holdT.setAttribute('role','status');holdOut.type='button';holdOut.textContent='Sign out';
 let again=0,entering=false;
 const bye=m=>{clearTimeout(again);again=0;hold.hidden=true;leave(m)};
 const wait=m=>{show(false);$('login').hidden=true;hold.hidden=false;text(holdT,m);holdOut.hidden=!again};
